@@ -24,7 +24,7 @@ public:
 
     void addWorkout(const Workout &workout);
     QList<Workout> workoutsForDate(const QDate &date) const;
-    QList<WorkoutPreset> workoutPresets() const;
+    QList<Exercise> exercises() const;
 
 signals:
     void dataChanged(); // emitted after anything is saved

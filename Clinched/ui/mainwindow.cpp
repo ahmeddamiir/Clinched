@@ -28,9 +28,7 @@ void MainWindow::createTabs()
 
     // Temporary pages: each is just a centered label for now
     auto *dashboardPage = new QLabel("Dashboard page");
-    auto *workoutsPage = new QLabel("Workouts page");
     dashboardPage->setAlignment(Qt::AlignCenter);
-    workoutsPage->setAlignment(Qt::AlignCenter);
 
     m_tabs->addTab(dashboardPage, "Dashboard");
     m_tabs->addTab(new DietTab(m_data), "Diet");

@@ -7,6 +7,12 @@
 
 // Plain data holders: no logic, no widgets, no file access.
 
+// One food from presets.json
+struct Food {
+    QString name;
+    int calsPer100g = 0;
+};
+
 // One record of diet.json
 struct Meal
 {
@@ -17,12 +23,6 @@ struct Meal
     int calories = 0;
 };
 
-// One food from presets.json
-struct Food {
-    QString name;
-    int calsPer100g = 0;
-};
-
 // How a workout is measured
 enum class WorkoutType
 {
@@ -31,7 +31,7 @@ enum class WorkoutType
 };
 
 // One workout from presets.json
-struct WorkoutPreset
+struct Exercise
 {
     QString name;
     WorkoutType type = WorkoutType::Timed;

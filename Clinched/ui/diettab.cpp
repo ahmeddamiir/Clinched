@@ -29,7 +29,7 @@ void DietTab::buildUi()
     title->setFont(titleFont);
 
     m_foodCombo = new QComboBox;
-    for (const Food &food : m_foods)
+    for (const Food &food : std::as_const(m_foods))
         m_foodCombo->addItem(food.name);
 
     m_gramsSpin = new QSpinBox;

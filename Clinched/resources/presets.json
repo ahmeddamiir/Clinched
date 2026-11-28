@@ -6,7 +6,7 @@
     {"name": "Whole Eggs",     "cals_per_100g": 143},
     {"name": "Peanut Butter",  "cals_per_100g": 588}
   ],
-  "workouts": [
+  "exercises": [
     {"name": "Wrestling / Grappling",            "type": "timed"},
     {"name": "MMA Sparring",                     "type": "timed"},
     {"name": "Muay Thai / Striking",             "type": "timed"},

@@ -15,7 +15,7 @@
 WorkoutsTab::WorkoutsTab(DataManager *dataManager, QWidget *parent)
     : QWidget{parent}, m_data(dataManager)
 {
-    m_presets = m_data->workoutPresets();
+    m_exercises = m_data->exercises();
     buildUi();
 }
 
@@ -29,8 +29,8 @@ void WorkoutsTab::buildUi()
     title->setFont(titleFont);
 
     m_workoutCombo = new QComboBox;
-    for (const WorkoutPreset &preset : m_presets)
-        m_workoutCombo->addItem(preset.name);
+    for (const Exercise &exercise : std::as_const(m_exercises))
+        m_workoutCombo->addItem(exercise.name);
 
     m_minutesSpin = new QSpinBox;
     m_minutesSpin->setRange(0, 600);
@@ -82,6 +82,7 @@ void WorkoutsTab::buildUi()
     connect(m_minutesSpin, &QSpinBox::valueChanged, this, &WorkoutsTab::updateForm);
     connect(m_setsSpin, &QSpinBox::valueChanged, this, &WorkoutsTab::updateForm);
     connect(m_repsSpin, &QSpinBox::valueChanged, this, &WorkoutsTab::updateForm);
+    connect(m_weightSpin, &QDoubleSpinBox::valueChanged, this, &WorkoutsTab::updateForm);
     connect(m_addButton, &QPushButton::clicked, this, &WorkoutsTab::addWorkout);
     connect(m_data, &DataManager::dataChanged, this, &WorkoutsTab::refreshWorkouts);
 
@@ -92,8 +93,8 @@ void WorkoutsTab::buildUi()
 
 WorkoutType WorkoutsTab::currentType() const
 {
-    // value() returns a default WorkoutPreset if the index is out of range (e.g. -1)
-    return m_presets.value(m_workoutCombo->currentIndex()).type;
+    // value() returns a default Exercise if the index is out of range (e.g. -1)
+    return m_exercises.value(m_workoutCombo->currentIndex()).type;
 }
 
 void WorkoutsTab::updateForm()
@@ -111,21 +112,21 @@ void WorkoutsTab::updateForm()
     if (timed)
         ready = m_minutesSpin->value() > 0;
     else
-        ready = m_setsSpin->value() > 0 && m_repsSpin->value() > 0;
+        ready = m_setsSpin->value() > 0 && m_repsSpin->value() > 0 && m_weightSpin->value() > 0;
 
-    m_addButton->setEnabled(ready && !m_presets.isEmpty());
+    m_addButton->setEnabled(ready && !m_exercises.isEmpty());
 }
 
 void WorkoutsTab::addWorkout()
 {
-    const WorkoutPreset preset = m_presets.value(m_workoutCombo->currentIndex());
+    const Exercise exercise = m_exercises.value(m_workoutCombo->currentIndex());
 
     Workout workout;
-    workout.name = preset.name;
-    workout.type = preset.type;
+    workout.name = exercise.name;
+    workout.type = exercise.type;
     workout.intensity = m_intensityCombo->currentText();
 
-    if (preset.type == WorkoutType::Timed) {
+    if (exercise.type == WorkoutType::Timed) {
         workout.minutes = m_minutesSpin->value();
     } else {
         workout.sets = m_setsSpin->value();

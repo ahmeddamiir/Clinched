@@ -34,7 +34,7 @@ private:
     WorkoutType currentType() const;
 
     DataManager *m_data;
-    QList<WorkoutPreset> m_presets;
+    QList<Exercise> m_exercises;
 
     QFormLayout *m_form;
     QComboBox *m_workoutCombo;

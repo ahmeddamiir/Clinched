@@ -154,22 +154,22 @@ QList<Workout> DataManager::workoutsForDate(const QDate &date) const
     return result;
 }
 
-QList<WorkoutPreset> DataManager::workoutPresets() const
+QList<Exercise> DataManager::exercises() const
 {
-    QList<WorkoutPreset> result;
+    QList<Exercise> result;
 
     const QJsonObject root = readDocument("presets.json").object();
-    const QJsonArray workoutArray = root["workouts"].toArray();
+    const QJsonArray exerciseArray = root["exercises"].toArray();
 
-    for (const QJsonValue &value : workoutArray) {
+    for (const QJsonValue &value : exerciseArray) {
         const auto obj = value.toObject();
 
-        WorkoutPreset preset;
-        preset.name = obj["name"].toString();
-        preset.type = typeFromString(obj["type"].toString());
+        Exercise exercise;
+        exercise.name = obj["name"].toString();
+        exercise.type = typeFromString(obj["type"].toString());
 
-        if (!preset.name.isEmpty())
-            result.append(preset);
+        if (!exercise.name.isEmpty())
+            result.append(exercise);
     }
 
     return result;

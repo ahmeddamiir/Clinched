@@ -20,6 +20,7 @@ public:
     void addMeal(const QString &food, int grams, int calories);
     QList<Meal> mealsForDate(const QDate &date) const;
     int caloriesForDate(const QDate &date) const;
+    int minutesForDate(const QDate &date) const;
     QList<Food> foods() const;
 
     void addWorkout(const Workout &workout);

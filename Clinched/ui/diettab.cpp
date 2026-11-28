@@ -110,17 +110,14 @@ void DietTab::refreshMeals()
     const QList<Meal> meals = m_data->mealsForDate(QDate::currentDate());
 
     m_table->setRowCount(0);
-    int total = 0;
 
     // Newest meals always on top
     const int numberOfMeals = meals.count();
     for (int i = numberOfMeals-1; i >= 0; i--)
-    {
         appendMealRecord(meals[i]);
-        total+=meals[i].calories;
-    }
 
-    m_totalLabel->setText(QString("Total today: %1 kcal").arg(total));
+    const int totalCaloriesForTheDay = m_data->caloriesForDate(QDate::currentDate());
+    m_totalLabel->setText(QString("Total today: %1 kcal").arg(totalCaloriesForTheDay));
 }
 
 // دالة مساعدة بتضيف صف جديد في m_table

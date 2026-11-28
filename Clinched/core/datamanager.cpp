@@ -154,6 +154,17 @@ QList<Workout> DataManager::workoutsForDate(const QDate &date) const
     return result;
 }
 
+// بتحسب قد ايه اتمرننا في اليوم (بالدقايق) و ترجع الإجمالي كرقم صحيح
+int DataManager::minutesForDate(const QDate &date) const
+{
+    const auto workouts = workoutsForDate(date);
+    auto totalMinutes = 0;
+    for (const auto &workoutDuration : workouts) {
+        totalMinutes+=workoutDuration.minutes;
+    }
+    return totalMinutes;
+}
+
 QList<Exercise> DataManager::exercises() const
 {
     QList<Exercise> result;

@@ -148,17 +148,14 @@ void WorkoutsTab::refreshWorkouts()
     const QList<Workout> workouts = m_data->workoutsForDate(QDate::currentDate());
 
     m_table->setRowCount(0);
-    int totalMinutes = 0;
 
-    // Newest workouts always on top
-    for (int i = workouts.count() - 1; i >= 0; --i) {
+    for (int i = workouts.count()-1; i >= 0; i--)
         appendWorkoutRecord(workouts[i]);
-        totalMinutes += workouts[i].minutes;
-    }
 
+    const int trainingDurationForTheDay = m_data->minutesForDate(QDate::currentDate());
     m_summaryLabel->setText(QString("Today: %1 workouts, %2 min")
                                 .arg(workouts.count())
-                                .arg(totalMinutes));
+                                .arg(trainingDurationForTheDay));
 }
 
 void WorkoutsTab::appendWorkoutRecord(const Workout &workout)

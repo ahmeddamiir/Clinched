@@ -2,13 +2,14 @@
 #include "datamanager.h"
 #include "diettab.h"
 #include "workoutstab.h"
+#include "profiledialog.h"
 
 #include <QAction>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
-#include <QMessageBox>
 #include <QTabWidget>
+#include <QTimer>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -20,6 +21,9 @@ MainWindow::MainWindow(QWidget *parent)
 
     createTabs();
     createMenus();
+
+    if (!m_data->hasProfile())
+        QTimer::singleShot(0, this, &MainWindow::showProfile);
 }
 
 void MainWindow::createTabs()
@@ -56,5 +60,9 @@ void MainWindow::createMenus()
 
 void MainWindow::showProfile()
 {
-    QMessageBox::information(this, "Profile", "Profile dialog comes in step 6.");
+    const Profile current = m_data->profile();
+    ProfileDialog dialog(current, this);
+
+    if (dialog.exec() == QDialog::Accepted)
+        m_data->saveProfile(dialog.profile());
 }

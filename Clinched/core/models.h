@@ -51,4 +51,16 @@ struct Workout
     QString intensity;      // "Low", "Moderate" or "High"
 };
 
+enum class Sex { Male, Female };
+
+enum class Goal { Cut, Maintain, Bulk };
+
+struct Profile {
+    double weightKg = 70.0;
+    double heightCm = 175.0;
+    int age = 25;
+    Sex sex = Sex::Male;
+    Goal goal = Goal::Maintain;
+    double activityFactor = 1.55;
+};
 #endif // MODELS_H

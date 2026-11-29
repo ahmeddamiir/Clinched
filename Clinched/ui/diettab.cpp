@@ -40,6 +40,13 @@ void DietTab::buildUi()
     m_addButton = new QPushButton("Add Meal");
     m_totalLabel = new QLabel;
 
+    m_dateEdit = new QDateEdit(QDate::currentDate());
+    m_dateEdit->setCalendarPopup(true);                 // calendar drops down
+    m_dateEdit->setMaximumDate(QDate::currentDate());   // no future days
+    m_dateEdit->setDisplayFormat("dd-MM-yyyy");
+
+    m_todayButton = new QPushButton("Today");
+
     m_table = new QTableWidget(0, 4);
     m_table->setHorizontalHeaderLabels({"Time", "Food", "Grams", "Calories"});
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -51,11 +58,18 @@ void DietTab::buildUi()
     inputRow->addWidget(m_foodCombo, 1); // stretch = 1: takes the extra width
     inputRow->addWidget(m_gramsSpin);
 
+    auto *dateRow = new QHBoxLayout;
+    dateRow->addWidget(new QLabel("Date:"));
+    dateRow->addWidget(m_dateEdit);
+    dateRow->addWidget(m_todayButton);
+    dateRow->addStretch(0);
+
     auto *mainLayout = new QVBoxLayout(this);
     mainLayout->addWidget(title);
     mainLayout->addLayout(inputRow);
     mainLayout->addWidget(m_previewLabel);
     mainLayout->addWidget(m_addButton, 0, Qt::AlignLeft);
+    mainLayout->addLayout(dateRow);
     mainLayout->addWidget(m_totalLabel);
     mainLayout->addWidget(m_table);
 
@@ -63,6 +77,11 @@ void DietTab::buildUi()
     connect(m_foodCombo, &QComboBox::currentIndexChanged, this, &DietTab::updatePreview);
     connect(m_gramsSpin, &QSpinBox::valueChanged, this, &DietTab::updatePreview);
     connect(m_addButton, &QPushButton::clicked, this, &DietTab::addMeal);
+    connect(m_dateEdit, &QDateEdit::dateChanged, this, &DietTab::refreshMeals);
+    connect(m_dateEdit, &QDateEdit::dateChanged, this, &DietTab::updatePreview);
+    connect(m_todayButton, &QPushButton::clicked, this, [this]() {
+        m_dateEdit->setDate(QDate::currentDate());
+    });
     connect(m_data, &DataManager::dataChanged, this, &DietTab::refreshMeals);
 
     // ---- Initial state ----
@@ -85,9 +104,15 @@ void DietTab::updatePreview()
 {
     const int grams = m_gramsSpin->value();
     const int cals = caloriesFor(m_foodCombo->currentIndex(), grams);
+    const bool isToday = (m_dateEdit->date() == QDate::currentDate());
 
     m_previewLabel->setText(QString("Calories: %1 kcal").arg(cals));
-    m_addButton->setEnabled(grams > 0 && !m_foods.isEmpty());
+    m_addButton->setEnabled(grams > 0 && !m_foods.isEmpty() && isToday);
+
+    if (!isToday) {
+        m_previewLabel->setText("Switch to today to add meals");
+        return;
+    }
 }
 
 // بتجمع اسم الاكلة و الجرامات و سعراتها و تبعتها ل m_data
@@ -107,17 +132,19 @@ void DietTab::addMeal()
 // و تحسب إجمالي سعرات اليوم
 void DietTab::refreshMeals()
 {
-    const QList<Meal> meals = m_data->mealsForDate(QDate::currentDate());
+    const QList<Meal> meals = m_data->mealsForDate(m_dateEdit->date());
 
     m_table->setRowCount(0);
 
     // Newest meals always on top
-    const int numberOfMeals = meals.count();
-    for (int i = numberOfMeals-1; i >= 0; i--)
+    for (int i = meals.count()-1; i >= 0; i--) {
         appendMealRecord(meals[i]);
+    }
 
-    const int totalCaloriesForTheDay = m_data->caloriesForDate(QDate::currentDate());
-    m_totalLabel->setText(QString("Total today: %1 kcal").arg(totalCaloriesForTheDay));
+    const int totalCalories = m_data->caloriesForDate(m_dateEdit->date());
+    m_totalLabel->setText(QString("Total for %1: %2 kcal")
+                          .arg(m_dateEdit->date().toString("dd-MM-yyyy"))
+                          .arg(totalCalories));
 }
 
 // دالة مساعدة بتضيف صف جديد في m_table

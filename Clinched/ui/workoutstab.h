@@ -5,6 +5,7 @@
 
 #include <QWidget>
 #include <QList>
+#include <QDateEdit>
 
 class DataManager;
 class QComboBox;
@@ -45,7 +46,10 @@ private:
     QComboBox *m_intensityCombo;
     QPushButton *m_addButton;
     QLabel *m_summaryLabel;
+    QLabel *m_statusLabel;
     QTableWidget *m_table;
+    QDateEdit *m_dateEdit;
+    QPushButton *m_todayButton;
 
 signals:
 

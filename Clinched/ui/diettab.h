@@ -6,6 +6,7 @@
 #include <QList>
 #include <QString>
 #include <QWidget>
+#include <QDateEdit>
 
 class QComboBox;
 class QLabel;
@@ -40,6 +41,8 @@ QLabel *m_previewLabel;
 QPushButton *m_addButton;
 QLabel *m_totalLabel;
 QTableWidget *m_table;
+QDateEdit *m_dateEdit;
+QPushButton *m_todayButton;
 
 };
 

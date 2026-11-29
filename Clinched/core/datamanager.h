@@ -27,6 +27,10 @@ public:
     QList<Workout> workoutsForDate(const QDate &date) const;
     QList<Exercise> exercises() const;
 
+    bool hasProfile() const;
+    Profile profile() const;
+    void saveProfile(const Profile &profile);
+
 signals:
     void dataChanged(); // emitted after anything is saved
 

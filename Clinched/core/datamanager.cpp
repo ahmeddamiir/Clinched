@@ -23,6 +23,35 @@ QString typeToString(WorkoutType type)
     return type == WorkoutType::Strength ? "strength" : "timed";
 }
 
+Sex sexFromString(const QString &text)
+{
+    return text.toLower() == "female" ? Sex::Female : Sex::Male;
+}
+
+QString sexToString(Sex sex)
+{
+    return sex == Sex::Female ? "female" : "male";
+}
+
+Goal goalFromString(const QString &text)
+{
+    if (text == "bulk") return Goal::Bulk;
+    else if (text == "cut") return Goal::Cut;
+    return Goal::Maintain;
+}
+
+QString goalToString(Goal goal)
+{
+    switch (goal) {
+    case Goal::Bulk:
+        return "bulk";
+    case Goal::Cut:
+        return "cut";
+    default:
+        return "maintain";
+    }
+}
+
 } // namespace
 
 DataManager::DataManager(QObject *parent)
@@ -184,6 +213,46 @@ QList<Exercise> DataManager::exercises() const
     }
 
     return result;
+}
+
+bool DataManager::hasProfile() const
+{
+    const QJsonObject obj = readDocument("user_profile.json").object();
+    // رجّع true فقط لو obj مش فاضي (!obj.isEmpty()) ويحتوي على مفتاح "weightKg"
+    return !obj.isEmpty() && obj.contains("weightKg");
+}
+
+Profile DataManager::profile() const
+{
+    const QJsonObject obj = readDocument("user_profile.json").object();
+    const Profile defaults; // القيم الافتراضية الآمنة لو الملف مش موجود أو مفتاح ناقص
+
+    Profile result;
+
+    // اقرأ كل حقل من obj مع تمرير القيمة الافتراضية من defaults:
+    result.weightKg       = obj["weightKg"].toDouble(defaults.weightKg);
+    result.heightCm       = obj["heightCm"].toDouble(defaults.heightCm);
+    result.age            = obj["age"].toInt(defaults.age);
+    result.sex            = sexFromString(obj["sex"].toString());
+    result.activityFactor = obj["activityFactor"].toDouble(defaults.activityFactor);
+    result.goal           = goalFromString(obj["goal"].toString());
+
+    return result;
+}
+
+void DataManager::saveProfile(const Profile &profile)
+{
+    QJsonObject obj;
+
+    obj["weightKg"] = profile.weightKg;
+    obj["heightCm"] = profile.heightCm;
+    obj["age"] = profile.age;
+    obj["sex"] = sexToString(profile.sex);
+    obj["goal"] = goalToString(profile.goal);
+    obj["activityFactor"] = profile.activityFactor;
+
+    if (writeDocument("user_profile.json", QJsonDocument(obj)))
+        emit dataChanged();
 }
 
 // دالة مساعدة بترجع مسار أي ملف جوه فولدر بيانات التطبيق

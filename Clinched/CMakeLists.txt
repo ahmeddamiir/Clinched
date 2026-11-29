@@ -10,10 +10,13 @@ qt_add_executable(Clinched
     main.cpp
     core/models.h
     core/datamanager.h core/datamanager.cpp
+    core/profilecalculator.h core/profilecalculator.cpp
     ui/mainwindow.cpp ui/mainwindow.h
     ui/diettab.h ui/diettab.cpp
     ui/workoutstab.h ui/workoutstab.cpp
     ui/datebar.h ui/datebar.cpp
+    ui/profiledialog.h ui/profiledialog.cpp
+
 )
 
 target_include_directories(Clinched PRIVATE

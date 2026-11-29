@@ -6,7 +6,6 @@
 #include <QList>
 #include <QString>
 #include <QWidget>
-#include <QDateEdit>
 
 class QComboBox;
 class QLabel;
@@ -14,6 +13,7 @@ class QPushButton;
 class QSpinBox;
 class QTableWidget;
 class DataManager;
+class DateBar;
 
 class DietTab : public QWidget
 {
@@ -41,8 +41,7 @@ QLabel *m_previewLabel;
 QPushButton *m_addButton;
 QLabel *m_totalLabel;
 QTableWidget *m_table;
-QDateEdit *m_dateEdit;
-QPushButton *m_todayButton;
+DateBar *m_dateBar;
 
 };
 

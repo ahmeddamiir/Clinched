@@ -1,5 +1,6 @@
 #include "diettab.h"
 #include "datamanager.h"
+#include "datebar.h"
 
 #include <QDate>
 #include <QComboBox>
@@ -40,13 +41,6 @@ void DietTab::buildUi()
     m_addButton = new QPushButton("Add Meal");
     m_totalLabel = new QLabel;
 
-    m_dateEdit = new QDateEdit(QDate::currentDate());
-    m_dateEdit->setCalendarPopup(true);                 // calendar drops down
-    m_dateEdit->setMaximumDate(QDate::currentDate());   // no future days
-    m_dateEdit->setDisplayFormat("dd-MM-yyyy");
-
-    m_todayButton = new QPushButton("Today");
-
     m_table = new QTableWidget(0, 4);
     m_table->setHorizontalHeaderLabels({"Time", "Food", "Grams", "Calories"});
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -58,18 +52,14 @@ void DietTab::buildUi()
     inputRow->addWidget(m_foodCombo, 1); // stretch = 1: takes the extra width
     inputRow->addWidget(m_gramsSpin);
 
-    auto *dateRow = new QHBoxLayout;
-    dateRow->addWidget(new QLabel("Date:"));
-    dateRow->addWidget(m_dateEdit);
-    dateRow->addWidget(m_todayButton);
-    dateRow->addStretch(0);
+    m_dateBar = new DateBar();
 
     auto *mainLayout = new QVBoxLayout(this);
     mainLayout->addWidget(title);
     mainLayout->addLayout(inputRow);
     mainLayout->addWidget(m_previewLabel);
     mainLayout->addWidget(m_addButton, 0, Qt::AlignLeft);
-    mainLayout->addLayout(dateRow);
+    mainLayout->addWidget(m_dateBar);
     mainLayout->addWidget(m_totalLabel);
     mainLayout->addWidget(m_table);
 
@@ -77,11 +67,8 @@ void DietTab::buildUi()
     connect(m_foodCombo, &QComboBox::currentIndexChanged, this, &DietTab::updatePreview);
     connect(m_gramsSpin, &QSpinBox::valueChanged, this, &DietTab::updatePreview);
     connect(m_addButton, &QPushButton::clicked, this, &DietTab::addMeal);
-    connect(m_dateEdit, &QDateEdit::dateChanged, this, &DietTab::refreshMeals);
-    connect(m_dateEdit, &QDateEdit::dateChanged, this, &DietTab::updatePreview);
-    connect(m_todayButton, &QPushButton::clicked, this, [this]() {
-        m_dateEdit->setDate(QDate::currentDate());
-    });
+    connect(m_dateBar, &DateBar::dateChanged, this, &DietTab::refreshMeals);
+    connect(m_dateBar, &DateBar::dateChanged, this, &DietTab::updatePreview);
     connect(m_data, &DataManager::dataChanged, this, &DietTab::refreshMeals);
 
     // ---- Initial state ----
@@ -104,7 +91,7 @@ void DietTab::updatePreview()
 {
     const int grams = m_gramsSpin->value();
     const int cals = caloriesFor(m_foodCombo->currentIndex(), grams);
-    const bool isToday = (m_dateEdit->date() == QDate::currentDate());
+    const bool isToday = (m_dateBar->date() == QDate::currentDate());
 
     m_previewLabel->setText(QString("Calories: %1 kcal").arg(cals));
     m_addButton->setEnabled(grams > 0 && !m_foods.isEmpty() && isToday);
@@ -132,7 +119,7 @@ void DietTab::addMeal()
 // و تحسب إجمالي سعرات اليوم
 void DietTab::refreshMeals()
 {
-    const QList<Meal> meals = m_data->mealsForDate(m_dateEdit->date());
+    const QList<Meal> meals = m_data->mealsForDate(m_dateBar->date());
 
     m_table->setRowCount(0);
 
@@ -141,9 +128,9 @@ void DietTab::refreshMeals()
         appendMealRecord(meals[i]);
     }
 
-    const int totalCalories = m_data->caloriesForDate(m_dateEdit->date());
+    const int totalCalories = m_data->caloriesForDate(m_dateBar->date());
     m_totalLabel->setText(QString("Total for %1: %2 kcal")
-                          .arg(m_dateEdit->date().toString("dd-MM-yyyy"))
+                          .arg(m_dateBar->date().toString("dd-MM-yyyy"))
                           .arg(totalCalories));
 }
 

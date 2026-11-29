@@ -75,6 +75,7 @@ Clinched/                          # repo root
 │   ├── datamanager.h / .cpp   # JSON read/write, date filtering, dataChanged() signal
 │   └── profilecalculator.h / .cpp # (planned) BMR, TDEE, calorie target
 ├── ui/                        # Qt Widgets screens and dialogs
+│   ├── datebar.h / .cpp       # Reusable date selector widget (QDateEdit + Today button)
 │   ├── mainwindow.h / .cpp    # Window with QTabWidget, owns DataManager
 │   ├── dashboardtab.h / .cpp  # (planned) Today's summary cards
 │   ├── diettab.h / .cpp       # Log meals, live calorie preview, today's meals table
@@ -284,7 +285,9 @@ Four summary cards (`QGroupBox` + `QLabel`):
 
 * **Add Meal** `QPushButton` → saves to `diet.json`, emits `dataChanged()`
 
-* `QTableWidget` of today's meals (Time, Food, Grams, Calories), newest on top
+* `DateBar`: browse past days' meals (adding locked to today)
+
+* `QTableWidget` of meals (Time, Food, Grams, Calories), newest on top
 
 ### Workouts (`WorkoutsTab`)
 
@@ -298,7 +301,9 @@ Four summary cards (`QGroupBox` + `QLabel`):
 
 * **Add Workout** button → saves to `workouts.json`
 
-* `QTableWidget` of today's workouts
+* `DateBar`: browse past days' workouts (adding locked to today)
+
+* `QTableWidget` of workouts
 
 ### Profile dialog (`QDialog`)
 

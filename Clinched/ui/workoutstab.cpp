@@ -1,5 +1,6 @@
 #include "workoutstab.h"
 #include "datamanager.h"
+#include "datebar.h"
 
 #include <QComboBox>
 #include <QDate>
@@ -54,13 +55,6 @@ void WorkoutsTab::buildUi()
 
     m_addButton = new QPushButton("Add Workout");
 
-    m_dateEdit = new QDateEdit(QDate::currentDate());
-    m_dateEdit->setCalendarPopup(true);                 // calendar drops down
-    m_dateEdit->setMaximumDate(QDate::currentDate());   // no future days
-    m_dateEdit->setDisplayFormat("dd-MM-yyyy");
-
-    m_todayButton = new QPushButton("Today");
-
     m_summaryLabel = new QLabel;
     m_statusLabel = new QLabel;
 
@@ -79,18 +73,14 @@ void WorkoutsTab::buildUi()
     m_form->addRow("Weight:", m_weightSpin);
     m_form->addRow("Intensity:", m_intensityCombo);
 
-    auto *dateRow = new QHBoxLayout;
-    dateRow->addWidget(new QLabel("Date:"));
-    dateRow->addWidget(m_dateEdit);
-    dateRow->addWidget(m_todayButton);
-    dateRow->addStretch(0);
+    m_dateBar = new DateBar();
 
     auto *mainLayout = new QVBoxLayout(this);
     mainLayout->addWidget(title);
     mainLayout->addLayout(m_form);
     mainLayout->addWidget(m_addButton, 0, Qt::AlignLeft);
     mainLayout->addWidget(m_statusLabel);
-    mainLayout->addLayout(dateRow);
+    mainLayout->addWidget(m_dateBar);
     mainLayout->addWidget(m_summaryLabel);
     mainLayout->addWidget(m_table);
 
@@ -101,11 +91,8 @@ void WorkoutsTab::buildUi()
     connect(m_repsSpin, &QSpinBox::valueChanged, this, &WorkoutsTab::updateForm);
     connect(m_weightSpin, &QDoubleSpinBox::valueChanged, this, &WorkoutsTab::updateForm);
     connect(m_addButton, &QPushButton::clicked, this, &WorkoutsTab::addWorkout);
-    connect(m_dateEdit, &QDateEdit::dateChanged, this, &WorkoutsTab::refreshWorkouts);
-    connect(m_dateEdit, &QDateEdit::dateChanged, this, &WorkoutsTab::updateForm);
-    connect(m_todayButton, &QPushButton::clicked, this, [this]() {
-        m_dateEdit->setDate(QDate::currentDate());
-    });
+    connect(m_dateBar, &DateBar::dateChanged, this, &WorkoutsTab::refreshWorkouts);
+    connect(m_dateBar, &DateBar::dateChanged, this, &WorkoutsTab::updateForm);
     connect(m_data, &DataManager::dataChanged, this, &WorkoutsTab::refreshWorkouts);
 
     // ---- Initial state ----
@@ -122,7 +109,7 @@ WorkoutType WorkoutsTab::currentType() const
 void WorkoutsTab::updateForm()
 {
     const bool timed = (currentType() == WorkoutType::Timed);
-    const bool isToday = (m_dateEdit->date() == QDate::currentDate());
+    const bool isToday = (m_dateBar->date() == QDate::currentDate());
 
     // Show only the inputs that make sense for this type of workout
     m_form->setRowVisible(m_minutesSpin, timed);
@@ -169,7 +156,7 @@ void WorkoutsTab::addWorkout()
 
 void WorkoutsTab::refreshWorkouts()
 {
-    const QList<Workout> workouts = m_data->workoutsForDate(m_dateEdit->date());
+    const QList<Workout> workouts = m_data->workoutsForDate(m_dateBar->date());
 
     m_table->setRowCount(0);
 
@@ -177,9 +164,9 @@ void WorkoutsTab::refreshWorkouts()
         appendWorkoutRecord(workouts[i]);
     }
 
-    const int totalMinutes = m_data->minutesForDate(m_dateEdit->date());
+    const int totalMinutes = m_data->minutesForDate(m_dateBar->date());
     m_summaryLabel->setText(QString("%1: %2 workouts, %3 min")
-                                .arg(m_dateEdit->date().toString("dd-MM-yyyy"))
+                                .arg(m_dateBar->date().toString("dd-MM-yyyy"))
                                 .arg(workouts.count())
                                 .arg(totalMinutes));
 }

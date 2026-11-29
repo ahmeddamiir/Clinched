@@ -24,11 +24,7 @@ struct Meal
 };
 
 // How a workout is measured
-enum class WorkoutType
-{
-    Timed,      // measured in minutes (wrestling, sparring, roadwork...)
-    Strength    // measured in sets x reps @ weight (lifting)
-};
+enum class WorkoutType { Timed, Strength };
 
 // One workout from presets.json
 struct Exercise

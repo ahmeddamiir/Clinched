@@ -81,7 +81,7 @@ Clinched/                          # repo root
 │   ├── workoutstab.h / .cpp   # Log workouts (inputs change by workout type)
 │   └── profiledialog.h / .cpp # (planned) Body details + goal
 └── resources/
-└── presets.json           # Default foods/workouts (bundled via CMake)
+    └── presets.json           # Default foods/workouts (bundled via CMake)
 
 ```
 
@@ -207,7 +207,7 @@ Each workout has a `type` that decides which inputs the UI shows.
     {"name": "Whole Eggs",     "cals_per_100g": 143},
     {"name": "Peanut Butter",  "cals_per_100g": 588}
   ],
-  "workouts": [
+  "exercises": [
     {"name": "Wrestling / Grappling",            "type": "timed"},
     {"name": "MMA Sparring",                     "type": "timed"},
     {"name": "Muay Thai / Striking",             "type": "timed"},

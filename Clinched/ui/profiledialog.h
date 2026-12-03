@@ -29,7 +29,7 @@ private:
     QComboBox *m_sexCombo;
     QComboBox *m_activityCombo;
     QComboBox *m_goalCombo;
-    QLabel *m_BmrTdee;
+    QLabel *m_BmrTdeeLabel;
     QLabel *m_targetLabel;
 };
 

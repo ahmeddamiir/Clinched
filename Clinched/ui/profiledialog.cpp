@@ -49,11 +49,11 @@ ProfileDialog::ProfileDialog(const Profile &initial, QWidget *parent)
     targetFont.setBold(true);
     m_targetLabel->setFont(targetFont);
 
-    m_BmrTdee = new QLabel;
-    auto infoFont = m_BmrTdee->font();
+    m_BmrTdeeLabel = new QLabel;
+    auto infoFont = m_BmrTdeeLabel->font();
     infoFont.setPointSize(qMax(8, infoFont.pointSize() - 1));
-    m_BmrTdee->setFont(infoFont);
-    m_BmrTdee->setStyleSheet("color: gray;");
+    m_BmrTdeeLabel->setFont(infoFont);
+    m_BmrTdeeLabel->setStyleSheet("color: gray;");
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
 
@@ -69,12 +69,10 @@ ProfileDialog::ProfileDialog(const Profile &initial, QWidget *parent)
     auto *mainLayout = new QVBoxLayout(this);
     mainLayout->addLayout(form);
     mainLayout->addWidget(m_targetLabel);
-    mainLayout->addWidget(m_BmrTdee);
+    mainLayout->addWidget(m_BmrTdeeLabel);
     mainLayout->addWidget(buttons);
 
     // ---- Populate widgets from `initial` ----
-    // 2. الـ Combos: استخدم findData(...) لكل واحد، ولو index >= 0 نادِ setCurrentIndex(index)
-    //    (تلميح: لـ sex و goal مرر static_cast<int>(initial.sex) لـ findData)
     m_weightSpin->setValue(initial.weightKg);
     m_heightSpin->setValue(initial.heightCm);
     m_ageSpin->setValue(initial.age);
@@ -101,7 +99,6 @@ ProfileDialog::ProfileDialog(const Profile &initial, QWidget *parent)
 
     // ---- Initial target calculation ----
     updateTarget();
-    updateBmrTdee();
 }
 
 Profile ProfileDialog::profile() const
@@ -122,10 +119,14 @@ Profile ProfileDialog::profile() const
 void ProfileDialog::updateTarget()
 {
     // ---- Calculate and display live target ----
-    const double target = ProfileCalculator::dailyTarget(profile());
+    const Profile p = profile();
+
+    const double bmr = ProfileCalculator::bmr(p);
+    const double tdee = ProfileCalculator::tdee(p);
+    const double target = ProfileCalculator::dailyTarget(p);
 
     m_targetLabel->setText(QString("Daily target: %1 kcal").arg(qRound(target)));
-    updateBmrTdee();
+    m_BmrTdeeLabel->setText(QString("BMR: %1 kcal | TDEE: %2 kcal").arg(qRound(bmr)).arg(qRound(tdee)));
 }
 
 void ProfileDialog::updateBmrTdee()
@@ -135,5 +136,5 @@ void ProfileDialog::updateBmrTdee()
     const double bmr = ProfileCalculator::bmr(profile());
     const double tdee = ProfileCalculator::tdee(profile());
 
-    m_BmrTdee->setText(QString("BMR: %1 kcal | TDEE: %2").arg(qRound(bmr)).arg(qRound(tdee)));
+    m_BmrTdeeLabel->setText(QString("BMR: %1 kcal | TDEE: %2").arg(qRound(bmr)).arg(qRound(tdee)));
 }

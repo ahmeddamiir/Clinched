@@ -49,6 +49,12 @@ ProfileDialog::ProfileDialog(const Profile &initial, QWidget *parent)
     targetFont.setBold(true);
     m_targetLabel->setFont(targetFont);
 
+    m_BmrTdee = new QLabel;
+    auto infoFont = m_BmrTdee->font();
+    infoFont.setPointSize(qMax(8, infoFont.pointSize() - 1));
+    m_BmrTdee->setFont(infoFont);
+    m_BmrTdee->setStyleSheet("color: gray;");
+
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
 
     // ---- Layouts ----
@@ -63,6 +69,7 @@ ProfileDialog::ProfileDialog(const Profile &initial, QWidget *parent)
     auto *mainLayout = new QVBoxLayout(this);
     mainLayout->addLayout(form);
     mainLayout->addWidget(m_targetLabel);
+    mainLayout->addWidget(m_BmrTdee);
     mainLayout->addWidget(buttons);
 
     // ---- Populate widgets from `initial` ----
@@ -94,6 +101,7 @@ ProfileDialog::ProfileDialog(const Profile &initial, QWidget *parent)
 
     // ---- Initial target calculation ----
     updateTarget();
+    updateBmrTdee();
 }
 
 Profile ProfileDialog::profile() const
@@ -117,4 +125,15 @@ void ProfileDialog::updateTarget()
     const double target = ProfileCalculator::dailyTarget(profile());
 
     m_targetLabel->setText(QString("Daily target: %1 kcal").arg(qRound(target)));
+    updateBmrTdee();
+}
+
+void ProfileDialog::updateBmrTdee()
+{
+
+    // ---- Calculate and display live bmr & tdee ----
+    const double bmr = ProfileCalculator::bmr(profile());
+    const double tdee = ProfileCalculator::tdee(profile());
+
+    m_BmrTdee->setText(QString("BMR: %1 kcal | TDEE: %2").arg(qRound(bmr)).arg(qRound(tdee)));
 }

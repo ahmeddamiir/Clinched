@@ -20,6 +20,7 @@ public:
 
 private slots:
     void updateTarget();
+    void updateBmrTdee();
 
 private:
     QDoubleSpinBox *m_weightSpin;
@@ -28,6 +29,7 @@ private:
     QComboBox *m_sexCombo;
     QComboBox *m_activityCombo;
     QComboBox *m_goalCombo;
+    QLabel *m_BmrTdee;
     QLabel *m_targetLabel;
 };
 

@@ -26,7 +26,7 @@
 
 * \[x\] Step 5: Workouts tab + `workouts.json`
 
-* \[ \] Step 6: Profile dialog + calorie target
+* \[x\] Step 6: Profile dialog + calorie target
 
 * \[ \] Step 7: Dashboard
 
@@ -65,24 +65,24 @@
 ## 📂 Project Layout
 
 ```
-Clinched/                          # repo root
+Clinched/                            # repo root
 ├── README.md
-└── Clinched/                      # Qt project folder
+└── Clinched/                        # Qt project folder
 ├── CMakeLists.txt
-├── main.cpp                   # Creates QApplication + MainWindow
-├── core/                      # Non-UI data models and persistence
-│   ├── models.h               # Plain structs & enums (Meal, Food, Workout)
-│   ├── datamanager.h / .cpp   # JSON read/write, date filtering, dataChanged() signal
-│   └── profilecalculator.h / .cpp # (planned) BMR, TDEE, calorie target
-├── ui/                        # Qt Widgets screens and dialogs
-│   ├── datebar.h / .cpp       # Reusable date selector widget (QDateEdit + Today button)
-│   ├── mainwindow.h / .cpp    # Window with QTabWidget, owns DataManager
-│   ├── dashboardtab.h / .cpp  # (planned) Today's summary cards
-│   ├── diettab.h / .cpp       # Log meals, live calorie preview, today's meals table
-│   ├── workoutstab.h / .cpp   # Log workouts (inputs change by workout type)
-│   └── profiledialog.h / .cpp # (planned) Body details + goal
+├── main.cpp                         # Creates QApplication + MainWindow
+├── core/                            # Non-UI data models and persistence
+│   ├── models.h                     # Plain structs & enums (Meal, Food, Workout)
+│   ├── datamanager.h / .cpp         # JSON read/write, date filtering, dataChanged() signal
+│   └── profilecalculator.h / .cpp   # BMR, TDEE, calorie target
+├── ui/                              # Qt Widgets screens and dialogs
+│   ├── datebar.h / .cpp             # Reusable date selector widget (QDateEdit + Today button)
+│   ├── mainwindow.h / .cpp          # Window with QTabWidget, owns DataManager
+│   ├── dashboardtab.h / .cpp        # (planned) Today's summary cards
+│   ├── diettab.h / .cpp             # Log meals, live calorie preview, today's meals table
+│   ├── workoutstab.h / .cpp         # Log workouts (inputs change by workout type)
+│   └── profiledialog.h / .cpp       # Body details + goal
 └── resources/
-    └── presets.json           # Default foods/workouts (bundled via CMake)
+    └── presets.json                 # Default foods/workouts (bundled via CMake)
 
 ```
 
@@ -308,6 +308,8 @@ Four summary cards (`QGroupBox` + `QLabel`):
 ### Profile dialog (`QDialog`)
 
 * Weight, height, age, sex, activity level, goal (`QFormLayout`)
+
+* Live `daily target`, with a sub-line for BMR and TDEE
 
 * **Save** button → writes `user_profile.json`, recalculates the target
 

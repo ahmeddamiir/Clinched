@@ -9,6 +9,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <algorithm>
+#include <QUuid>
 
 namespace {
 
@@ -89,6 +90,7 @@ QList<Meal> DataManager::mealsForDate(const QDate &date) const
     const auto records = recordsForDate("diet.json", date);
     for (const auto &obj : records) {
         Meal meal;
+        meal.id = obj["id"].toString();
         meal.date = date;
         meal.time = QTime::fromString(obj["time"].toString(), "HH:mm:ss");
         meal.food = obj["food"].toString();
@@ -168,6 +170,7 @@ QList<Workout> DataManager::workoutsForDate(const QDate &date) const
     const auto records = recordsForDate("workouts.json", date);
     for (const auto &obj : records) {
         Workout workout;
+        workout.id = obj["id"].toString();
         workout.date = date;
         workout.time = QTime::fromString(obj["time"].toString(), "HH:mm:ss");
         workout.name = obj["workout"].toString();
@@ -289,6 +292,7 @@ bool DataManager::writeDocument(const QString &fileName, const QJsonDocument &do
 QJsonObject DataManager::newRecord() const
 {
     QJsonObject record;
+    record["id"] = QUuid::createUuid().toString(QUuid::WithoutBraces);
     record["date"] = QDate::currentDate().toString(Qt::ISODate);
     record["time"] = QTime::currentTime().toString("HH:mm:ss");
     return record;
@@ -316,6 +320,43 @@ QList<QJsonObject> DataManager::recordsForDate(const QString &fileName, const QD
             result.append(obj);
     }
     return result;
+}
+
+bool DataManager::removeRecords(const QString &fileName, const QStringList &ids) const
+{
+    if (ids.isEmpty())
+        return false;
+
+    const QJsonArray records = readDocument(fileName).array();
+    QJsonArray kept;
+    bool removedAny = false;
+
+    for (const QJsonValue &value : records) {
+        const QJsonObject obj = value.toObject();
+        const QString id = obj["id"].toString();
+        if (!id.isEmpty() && ids.contains(id)) {
+            removedAny = true;
+            continue;
+        }
+        kept.append(obj);
+    }
+
+    if (!removedAny)
+        return false;
+
+    return writeDocument(fileName, QJsonDocument(kept));
+}
+
+void DataManager::deleteMeals(const QStringList &ids)
+{
+    if (removeRecords("diet.json", ids))
+        emit dataChanged();
+}
+
+void DataManager::deleteWorkouts(const QStringList &ids)
+{
+    if (removeRecords("workouts.json", ids))
+        emit dataChanged();
 }
 
 // بتشيك لو ملف البريسيتس مش موجود, بتنسخه و بتفك عنه وضع الفراءة فقط عشان أعدل فيه

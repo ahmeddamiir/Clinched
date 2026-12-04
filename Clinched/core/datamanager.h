@@ -18,12 +18,14 @@ public:
     explicit DataManager(QObject *parent = nullptr);
 
     void addMeal(const QString &food, int grams, int calories);
+    void deleteMeals(const QStringList &ids);
     QList<Meal> mealsForDate(const QDate &date) const;
     int caloriesForDate(const QDate &date) const;
     int minutesForDate(const QDate &date) const;
     QList<Food> foods() const;
 
     void addWorkout(const Workout &workout);
+    void deleteWorkouts(const QStringList &ids);
     QList<Workout> workoutsForDate(const QDate &date) const;
     QList<Exercise> exercises() const;
 
@@ -44,6 +46,7 @@ private:
     QJsonObject newRecord() const;
     bool appendRecord(const QString &fileName, const QJsonObject &record) const;
     QList<QJsonObject> recordsForDate(const QString &fileName, const QDate &date) const;
+    bool removeRecords(const QString &fileName, const QStringList &ids) const;
 };
 
 #endif // DATAMANAGER_H

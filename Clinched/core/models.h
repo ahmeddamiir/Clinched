@@ -16,6 +16,7 @@ struct Food {
 // One record of diet.json
 struct Meal
 {
+    QString id;
     QDate date;
     QTime time;
     QString food;
@@ -36,6 +37,7 @@ struct Exercise
 // One record of workouts.json
 struct Workout
 {
+    QString id;
     QDate date;
     QTime time;
     QString name;

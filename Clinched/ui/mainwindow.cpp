@@ -3,6 +3,7 @@
 #include "diettab.h"
 #include "workoutstab.h"
 #include "profiledialog.h"
+#include "dashboardtab.h"
 
 #include <QAction>
 #include <QLabel>
@@ -31,10 +32,7 @@ void MainWindow::createTabs()
     m_tabs = new QTabWidget(this);
 
     // Temporary pages: each is just a centered label for now
-    auto *dashboardPage = new QLabel("Dashboard page");
-    dashboardPage->setAlignment(Qt::AlignCenter);
-
-    m_tabs->addTab(dashboardPage, "Dashboard");
+    m_tabs->addTab(new DashboardTab(m_data), "Dashboard");
     m_tabs->addTab(new DietTab(m_data), "Diet");
     m_tabs->addTab(new WorkoutsTab(m_data), "Workouts");
 

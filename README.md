@@ -28,7 +28,7 @@
 
 * \[x\] Step 6: Profile dialog + calorie target
 
-* \[ \] Step 7: Dashboard
+* \[x\] Step 7: Dashboard
 
 * \[ \] Step 8: Polish (chart, dark theme)
 
@@ -37,19 +37,14 @@
 **In scope (v1):**
 
 * Log meals (food + grams → calories)
-
 * Log workouts (timed or strength)
-
 * Profile dialog → daily calorie target
-
 * Dashboard with today's numbers
 
 **Later (after the semester):**
 
 * Line chart of history (Qt Charts)
-
 * Searchable food list
-
 * Edit/delete entries, unit tests, etc.
 
 ## 🔨 Build & Run
@@ -57,9 +52,7 @@
 **Requirements:** Qt 6.x (developed on 6.11.2), Qt Creator, CMake.
 
 1. Open `Clinched/CMakeLists.txt` in Qt Creator.
-
 2. Select a Desktop kit (e.g. MSVC 2022 64-bit).
-
 3. Press **Ctrl+R**.
 
 ## 📂 Project Layout
@@ -77,7 +70,7 @@ Clinched/                            # repo root
 ├── ui/                              # Qt Widgets screens and dialogs
 │   ├── datebar.h / .cpp             # Reusable date selector widget (QDateEdit + Today button)
 │   ├── mainwindow.h / .cpp          # Window with QTabWidget, owns DataManager
-│   ├── dashboardtab.h / .cpp        # (planned) Today's summary cards
+│   ├── dashboardtab.h / .cpp        # Today's summary cards
 │   ├── diettab.h / .cpp             # Log meals, live calorie preview, today's meals table
 │   ├── workoutstab.h / .cpp         # Log workouts (inputs change by workout type)
 │   └── profiledialog.h / .cpp       # Body details + goal
@@ -136,9 +129,7 @@ UI classes only show things and react to clicks. **All file work and math live i
 **Roles:**
 
 * **Tabs (QWidget subclasses)** = layouts, inputs, buttons.
-
 * **DataManager (QObject)** = reads/writes files, filters by date, sums totals, emits signals.
-
 * **ProfileCalculator** = pure math, no file access.
 
 ## 🔄 How Dates Work

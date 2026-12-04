@@ -26,6 +26,8 @@ private slots:
     void updatePreview(); // recalculates the live calories label
     void addMeal(); // adds the current selection to the DataManager
     void refreshMeals(); // reloads today's meals into the table
+    void deleteSelected();
+    void updateDeleteButton();
 
 private:
     void buildUi();
@@ -39,6 +41,7 @@ QComboBox *m_foodCombo;
 QSpinBox *m_gramsSpin;
 QLabel *m_previewLabel;
 QPushButton *m_addButton;
+QPushButton *m_deleteButton;
 QLabel *m_totalLabel;
 QTableWidget *m_table;
 DateBar *m_dateBar;

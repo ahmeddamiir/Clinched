@@ -8,6 +8,7 @@
 #include <QVBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
@@ -41,11 +42,16 @@ void DietTab::buildUi()
     m_addButton = new QPushButton("Add Meal");
     m_totalLabel = new QLabel;
 
+    m_deleteButton = new QPushButton("Delete Selected");
+    m_deleteButton->setEnabled(false);
+
     m_table = new QTableWidget(0, 4);
     m_table->setHorizontalHeaderLabels({"Time", "Food", "Grams", "Calories"});
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->horizontalHeader()->setStretchLastSection(true);
     m_table->verticalHeader()->setVisible(false);
+    m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
     // ---- Arrange them in the layouts ----
     auto *inputRow = new QHBoxLayout;
@@ -62,6 +68,7 @@ void DietTab::buildUi()
     mainLayout->addWidget(m_dateBar);
     mainLayout->addWidget(m_totalLabel);
     mainLayout->addWidget(m_table);
+    mainLayout->addWidget(m_deleteButton, 0, Qt::AlignLeft);
 
     // ---- Connect Signals to slots ----
     connect(m_foodCombo, &QComboBox::currentIndexChanged, this, &DietTab::updatePreview);
@@ -70,10 +77,13 @@ void DietTab::buildUi()
     connect(m_dateBar, &DateBar::dateChanged, this, &DietTab::refreshMeals);
     connect(m_dateBar, &DateBar::dateChanged, this, &DietTab::updatePreview);
     connect(m_data, &DataManager::dataChanged, this, &DietTab::refreshMeals);
+    connect(m_table, &QTableWidget::itemSelectionChanged, this, &DietTab::updateDeleteButton);
+    connect(m_deleteButton, &QPushButton::clicked, this, &DietTab::deleteSelected);
 
     // ---- Initial state ----
     updatePreview();
     refreshMeals();
+    updateDeleteButton();
 }
 
 // دالة حساب السعرات للأكلة
@@ -132,6 +142,8 @@ void DietTab::refreshMeals()
     m_totalLabel->setText(QString("Total for %1: %2 kcal")
                           .arg(m_dateBar->date().toString("dd-MM-yyyy"))
                           .arg(totalCalories));
+
+    updateDeleteButton();
 }
 
 // دالة مساعدة بتضيف صف جديد في m_table
@@ -140,8 +152,47 @@ void DietTab::appendMealRecord(const Meal &meal)
 {
     const int row = m_table->rowCount();
     m_table->insertRow(row);
-    m_table->setItem(row, 0, new QTableWidgetItem(meal.time.toString("HH:mm")));
+
+    auto *timeItem = new QTableWidgetItem(meal.time.toString("HH:mm"));
+    timeItem->setData(Qt::UserRole, meal.id);
+
+    m_table->setItem(row, 0, timeItem);
     m_table->setItem(row, 1, new QTableWidgetItem(meal.food));
     m_table->setItem(row, 2, new QTableWidgetItem(QString::number(meal.grams)));
     m_table->setItem(row, 3, new QTableWidgetItem(QString::number(meal.calories)));
+}
+
+void DietTab::updateDeleteButton()
+{
+    m_deleteButton->setEnabled(m_table->selectionModel()->hasSelection());
+}
+
+void DietTab::deleteSelected()
+{
+    const QModelIndexList rows = m_table->selectionModel()->selectedRows();
+    QStringList ids;
+    ids.reserve(rows.size());
+
+    for (const QModelIndex &index : rows) {
+        QTableWidgetItem *item = m_table->item(index.row(), 0);
+        if (item) {
+            const QString id = item->data(Qt::UserRole).toString();
+            if (!id.isEmpty())
+                ids << id;
+        }
+    }
+
+    if (ids.isEmpty())
+        return;
+
+    const auto reply = QMessageBox::question(
+        this,
+        "Delete",
+        QString("Delete %1 meal(s)?").arg(ids.size())
+    );
+
+    if (reply != QMessageBox::Yes)
+        return;
+
+    m_data->deleteMeals(ids);
 }

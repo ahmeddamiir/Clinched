@@ -169,30 +169,30 @@ void DietTab::updateDeleteButton()
 
 void DietTab::deleteSelected()
 {
+    // 1. بنجيب كل الصفوف اللي المستخدم عامل عليها تحديد
     const QModelIndexList rows = m_table->selectionModel()->selectedRows();
     QStringList ids;
     ids.reserve(rows.size());
 
+    // 2. بنلف على الصفوف دي وناخد الـ ID بتاع كل وجبة
     for (const QModelIndex &index : rows) {
-        QTableWidgetItem *item = m_table->item(index.row(), 0);
+        QTableWidgetItem *item = m_table->item(index.row(), 0); // العمود الأول (الوقت)
         if (item) {
-            const QString id = item->data(Qt::UserRole).toString();
+            const QString id = item->data(Qt::UserRole).toString(); // مخزن الاي دي في يوزر رول
             if (!id.isEmpty())
-                ids << id;
+                ids << id; // بنضيفة لليسته
         }
     }
 
     if (ids.isEmpty())
-        return;
+        return; // اخرج لو مفيش حاجة متحددة
 
-    const auto reply = QMessageBox::question(
-        this,
-        "Delete",
-        QString("Delete %1 meal(s)?").arg(ids.size())
-    );
+    // تأكيد مالمستخدم
+    const auto reply = QMessageBox::question(this, "Delete", QString("Delete %1 meal(s)?").arg(ids.size()));
 
     if (reply != QMessageBox::Yes)
         return;
 
+    // لو وافق بنبعت للمدير ايديهات الريكوردز
     m_data->deleteMeals(ids);
 }

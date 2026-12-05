@@ -324,31 +324,39 @@ QList<QJsonObject> DataManager::recordsForDate(const QString &fileName, const QD
 
 bool DataManager::removeRecords(const QString &fileName, const QStringList &ids) const
 {
+    // لو مفيش اي دي يبقى مفيش حاجة نمسحها
     if (ids.isEmpty())
         return false;
 
+    // بنقرأ الملف كله كأراي من الجيسون
     const QJsonArray records = readDocument(fileName).array();
-    QJsonArray kept;
+    QJsonArray kept; // اراي هنحط فيه اللي هيفضل بعد المسح
     bool removedAny = false;
 
+    // بنلف على كل وجبة في الملف
     for (const QJsonValue &value : records) {
         const QJsonObject obj = value.toObject();
-        const QString id = obj["id"].toString();
+        const QString id = obj["id"].toString(); // بنجيب الاي دي بتاع التسجيل (الريكورد)
+
+        // لو الاي دي دا موجود في الليستة اللي جايه من الواجهة
         if (!id.isEmpty() && ids.contains(id)) {
             removedAny = true;
-            continue;
+            continue; // بنتخطى العنصر و مش هنضيفه ل kept
         }
-        kept.append(obj);
+
+        kept.append(obj); // لو مش موجود بنحتفظ بيه
     }
 
     if (!removedAny)
-        return false;
+        return false; // لو مفيش حاجة اتمسحت مفيش تغيير
 
+    // بنكتب الملف من جديد بالعناصر اللي فضلت
     return writeDocument(fileName, QJsonDocument(kept));
 }
 
 void DataManager::deleteMeals(const QStringList &ids)
 {
+    // بنمسح من ملف الدايت, لو نجحنا بنبعت اشارة لكل التابات ان الداتا اتغيرت
     if (removeRecords("diet.json", ids))
         emit dataChanged();
 }

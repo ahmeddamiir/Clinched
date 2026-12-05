@@ -27,6 +27,8 @@ private slots:
     void updateForm();          // shows the right inputs + enables/disables the button
     void addWorkout();          // sends the current inputs to the DataManager
     void refreshWorkouts();     // reloads today's workouts into the table
+    void deleteSelected();
+    void updateDeleteButton();
 
 private:
     void buildUi();
@@ -45,6 +47,7 @@ private:
     QDoubleSpinBox *m_weightSpin;
     QComboBox *m_intensityCombo;
     QPushButton *m_addButton;
+    QPushButton *m_deleteButton;
     QLabel *m_summaryLabel;
     QLabel *m_statusLabel;
     QTableWidget *m_table;

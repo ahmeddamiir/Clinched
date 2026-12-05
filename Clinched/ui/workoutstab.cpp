@@ -8,6 +8,7 @@
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
@@ -58,11 +59,16 @@ void WorkoutsTab::buildUi()
     m_summaryLabel = new QLabel;
     m_statusLabel = new QLabel;
 
+    m_deleteButton = new QPushButton("Delete Selected");
+    m_deleteButton->setEnabled(false);
+
     m_table = new QTableWidget(0, 4);
     m_table->setHorizontalHeaderLabels({"Time", "Workout", "Details", "Intensity"});
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->horizontalHeader()->setStretchLastSection(true);
     m_table->verticalHeader()->setVisible(false);
+    m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
 
     // ---- Arrange them in the layouts ----
     m_form = new QFormLayout;
@@ -83,6 +89,7 @@ void WorkoutsTab::buildUi()
     mainLayout->addWidget(m_dateBar);
     mainLayout->addWidget(m_summaryLabel);
     mainLayout->addWidget(m_table);
+    mainLayout->addWidget(m_deleteButton, 0, Qt::AlignLeft);
 
     // ---- Connect Signals to slots ----
     connect(m_workoutCombo, &QComboBox::currentIndexChanged, this, &WorkoutsTab::updateForm);
@@ -94,10 +101,13 @@ void WorkoutsTab::buildUi()
     connect(m_dateBar, &DateBar::dateChanged, this, &WorkoutsTab::refreshWorkouts);
     connect(m_dateBar, &DateBar::dateChanged, this, &WorkoutsTab::updateForm);
     connect(m_data, &DataManager::dataChanged, this, &WorkoutsTab::refreshWorkouts);
+    connect(m_table, &QTableWidget::itemSelectionChanged, this, &WorkoutsTab::updateDeleteButton);
+    connect(m_deleteButton, &QPushButton::clicked, this, &WorkoutsTab::deleteSelected);
 
     // ---- Initial state ----
     updateForm();
     refreshWorkouts();
+    updateDeleteButton();
 }
 
 WorkoutType WorkoutsTab::currentType() const
@@ -175,7 +185,11 @@ void WorkoutsTab::appendWorkoutRecord(const Workout &workout)
 {
     const int row = m_table->rowCount();
     m_table->insertRow(row);
-    m_table->setItem(row, 0, new QTableWidgetItem(workout.time.toString("HH:mm")));
+
+    auto *timeItem = new QTableWidgetItem(workout.time.toString("HH:mm"));
+    timeItem->setData(Qt::UserRole, workout.id);
+
+    m_table->setItem(row, 0, timeItem);
     m_table->setItem(row, 1, new QTableWidgetItem(workout.name));
     m_table->setItem(row, 2, new QTableWidgetItem(detailsText(workout)));
     m_table->setItem(row, 3, new QTableWidgetItem(workout.intensity));
@@ -190,4 +204,40 @@ QString WorkoutsTab::detailsText(const Workout &workout) const
         .arg(workout.sets)
         .arg(workout.reps)
         .arg(workout.weightKg);
+}
+
+
+void WorkoutsTab::updateDeleteButton()
+{
+    m_deleteButton->setEnabled(m_table->selectionModel()->hasSelection());
+}
+
+void WorkoutsTab::deleteSelected()
+{
+    // 1. بنجيب كل الصفوف اللي المستخدم عامل عليها تحديد
+    const QModelIndexList rows = m_table->selectionModel()->selectedRows();
+    QStringList ids;
+    ids.reserve(rows.size());
+
+    // 2. بنلف على الصفوف دي وناخد الـ ID لكل تمرين
+    for (const QModelIndex &index : rows) {
+        QTableWidgetItem *item = m_table->item(index.row(), 0); // العمود الأول (الوقت)
+        if (item) {
+            const QString id = item->data(Qt::UserRole).toString(); // مخزن الاي دي في يوزر رول
+            if (!id.isEmpty())
+                ids << id; // بنضيفة لليسته
+        }
+    }
+
+    if (ids.isEmpty())
+        return; // اخرج لو مفيش حاجة متحددة
+
+    // تأكيد مالمستخدم
+    const auto reply = QMessageBox::question(this, "Delete", QString("Delete %1 workout(s)?").arg(ids.size()));
+
+    if (reply != QMessageBox::Yes)
+        return;
+
+    // لو وافق بنبعت للمدير ايديهات الريكوردز
+    m_data->deleteWorkouts(ids);
 }

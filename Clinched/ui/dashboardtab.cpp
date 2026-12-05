@@ -69,7 +69,13 @@ void DashboardTab::refresh()
         m_targetCard->setNote("from your profile");
 
         m_remainingCard->setValue(QString("%1 kcal").arg(remaining));
-        m_remainingCard->setNote(remaining < 0 ? "over target" : "left to eat");
+        if (remaining < 0) {
+            m_remainingCard->setNote("over target");
+            m_remainingCard->setOverTarget(true);
+        } else {
+            m_remainingCard->setNote("left to eat");
+            m_remainingCard->setOverTarget(false);
+        }
     } else {
         m_targetCard->setValue("—");
         m_targetCard->setNote("Set up your profile (Ctrl+P)");

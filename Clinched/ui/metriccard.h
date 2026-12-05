@@ -14,6 +14,7 @@ public:
 
     void setValue(const QString &text);
     void setNote(const QString &text);
+    void setOverTarget(bool isOver);
 
 private:
     QLabel *m_valueLabel;

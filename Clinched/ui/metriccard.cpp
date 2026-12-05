@@ -46,3 +46,21 @@ void MetricCard::setNote(const QString &text)
 {
     m_noteLabel->setText(text);
 }
+
+void MetricCard::setOverTarget(bool isOver)
+{
+    if (isOver) {
+        // لو أوفر تارجت: نخلي خلفية الكارت حمرا فاتحة، والإطار أحمر، والنصوص حمرا
+        this->setStyleSheet(
+            "MetricCard {"
+            "  background-color: #4a1c1c;" // أحمر فاتح جداً للخلفية
+            "  border: 2px solid #f44336;" // إطار أحمر
+            "  border-radius: 4px;"
+            "}"
+            "QLabel { color: #ff8a80; }" // كل النصوص جوه الكارت تبقى أحمر غامق
+        );
+    } else {
+        // لو عادي: نمسح الـ StyleSheet عشان يرجع للشكل الافتراضي (Dark Theme)
+        this->setStyleSheet("");
+    }
+}

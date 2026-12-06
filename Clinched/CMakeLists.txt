@@ -14,10 +14,10 @@ qt_add_executable(Clinched
     ui/mainwindow.cpp ui/mainwindow.h
     ui/diettab.h ui/diettab.cpp
     ui/workoutstab.h ui/workoutstab.cpp
-    ui/datebar.h ui/datebar.cpp
     ui/profiledialog.h ui/profiledialog.cpp
-    ui/metriccard.h ui/metriccard.cpp
     ui/dashboardtab.h ui/dashboardtab.cpp
+    ui/widgets/metriccard.h ui/widgets/metriccard.cpp
+    ui/widgets/datebar.h ui/widgets/datebar.cpp
 )
 
 target_include_directories(Clinched PRIVATE

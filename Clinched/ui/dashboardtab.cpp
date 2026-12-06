@@ -1,7 +1,7 @@
 #include "dashboardtab.h"
 #include "datamanager.h"
 #include "profilecalculator.h"
-#include "metriccard.h"
+#include "widgets/metriccard.h"
 
 #include <QDate>
 #include <QGridLayout>

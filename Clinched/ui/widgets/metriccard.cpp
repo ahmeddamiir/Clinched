@@ -53,7 +53,7 @@ void MetricCard::setOverTarget(bool isOver)
         // لو أوفر تارجت: نخلي خلفية الكارت حمرا فاتحة، والإطار أحمر، والنصوص حمرا
         this->setStyleSheet(
             "MetricCard {"
-            "  background-color: #4a1c1c;" // أحمر فاتح جداً للخلفية
+            "  background-color: #4a1c1c;"
             "  border: 2px solid #f44336;" // إطار أحمر
             "  border-radius: 4px;"
             "}"

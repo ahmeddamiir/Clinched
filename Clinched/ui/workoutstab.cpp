@@ -1,6 +1,6 @@
 #include "workoutstab.h"
 #include "datamanager.h"
-#include "datebar.h"
+#include "widgets/datebar.h"
 
 #include <QComboBox>
 #include <QDate>

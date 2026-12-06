@@ -1,6 +1,6 @@
 #include "diettab.h"
 #include "datamanager.h"
-#include "datebar.h"
+#include "widgets/datebar.h"
 
 #include <QDate>
 #include <QComboBox>
@@ -125,7 +125,7 @@ void DietTab::addMeal()
 }
 
 // بتشتغل تلقائيا أول ما البرنامج يفتح و تلقائياً كل ما داتامانجر يبعت اشارة ان الداتا اتغيرت
-// بتمسح الجدول, تجيب وجبات النهاردة, و تلف عليهم بالعكس عشان تعرف احدث وجبة الاول و ترسم كل صف
+// بتمسح الجدول, تجيب وجبات اليوم المختار, و تلف عليهم بالعكس عشان تعرف احدث وجبة الاول و ترسم كل صف
 // و تحسب إجمالي سعرات اليوم
 void DietTab::refreshMeals()
 {
